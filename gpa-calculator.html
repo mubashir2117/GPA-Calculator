@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sir Syed University &mdash; GPA / CGPA Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0: #170f26;
+    --bg-1: #1c1330;
+    --panel: #21173a;
+    --panel-2: #281d45;
+    --hairline: rgba(212,175,106,0.20);
+    --hairline-soft: rgba(255,255,255,0.07);
+    --ink: #f4f1fb;
+    --ink-soft: #b9adda;
+    --ink-dim: #8b7fac;
+    --gold: #d9b26b;
+    --gold-bright: #f2d59a;
+    --olive: #8a9560;
+    --crimson: #d3746b;
+    --plum: #4a2c72;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--bg-0);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.55;
+    padding: 0 0 100px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before, body::after{
+    content:"";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(130px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::before{
+    width: 560px; height: 560px;
+    top: -200px; left: -160px;
+    background: radial-gradient(circle, rgba(217,178,107,0.20), transparent 70%);
+  }
+  body::after{
+    width: 640px; height: 640px;
+    bottom: -240px; right: -180px;
+    background: radial-gradient(circle, rgba(74,44,114,0.55), transparent 70%);
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .fade-up{ animation: fadeUp 0.7s cubic-bezier(.2,.8,.2,1) both; }
+  }
+  @keyframes fadeUp{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .sheet{
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 56px 24px 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Header ---------- */
+  header.masthead{
+    text-align:center;
+    margin-bottom: 48px;
+  }
+  header.masthead .crest{
+    width: 64px; height: 64px;
+    margin: 0 auto 20px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: var(--gold);
+    background: radial-gradient(circle, rgba(217,178,107,0.12), transparent 70%);
+  }
+  header.masthead .institute{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing: 0.34em;
+    font-size: 10.5px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  header.masthead h1{
+    font-family:'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-size: clamp(30px, 5.2vw, 52px);
+    margin: 0 0 6px;
+    letter-spacing: -0.005em;
+    color: var(--gold-bright);
+  }
+  header.masthead h2.dept{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight: 500;
+    font-size: clamp(13px, 1.6vw, 16px);
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 0 0 20px;
+  }
+  header.masthead p.sub{
+    font-size: 14px;
+    color: var(--ink-dim);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  header.masthead .rule{
+    width: 72px;
+    height: 2px;
+    margin: 22px auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--hairline-soft);
+    border-radius: 16px;
+    padding: 30px 32px;
+    margin-bottom: 26px;
+    box-shadow: 0 20px 50px -30px rgba(0,0,0,0.65);
+  }
+  .panel-head{
+    display:flex;
+    align-items:baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .panel-head h2{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 21px;
+    margin: 0;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .panel-head .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--hairline);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .panel .desc{
+    color: var(--ink-dim);
+    font-size: 13.5px;
+    margin: 0 0 22px;
+  }
+
+  /* ---------- Course table ---------- */
+  .table-head{
+    display: grid;
+    grid-template-columns: 2.1fr 1fr 0.8fr 1.5fr 0.9fr 1fr 40px;
+    gap: 10px;
+    padding: 0 4px 10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+  #courseBody{ display:flex; flex-direction: column; }
+  .course-row{
+    display: grid;
+    grid-template-columns: 2.1fr 1fr 0.8fr 1.5fr 0.9fr 1fr 40px;
+    gap: 10px;
+    align-items:center;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--hairline-soft);
+    transition: background 0.2s ease;
+    border-radius: 8px;
+  }
+  .course-row:hover{ background: rgba(217,178,107,0.06); }
+  .course-row:last-child{ border-bottom: none; }
+
+  input[type="text"], input[type="number"], select{
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13.5px;
+    padding: 10px 11px;
+    border: 1px solid var(--hairline-soft);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.035);
+    color: var(--ink);
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  input[type="number"]{ font-family:'IBM Plex Mono', monospace; }
+  input::placeholder{ color: var(--ink-dim); }
+  input:focus, select:focus{
+    outline: none;
+    border-color: var(--gold);
+    background: rgba(217,178,107,0.08);
+  }
+  select{ cursor: pointer; }
+  select option{ background: var(--panel); color: var(--ink); }
+  input:disabled{ opacity: 0.35; }
+
+  .grade-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 6px;
+    width: 100%;
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 20px;
+    border: 1px solid var(--hairline-soft);
+    background: rgba(255,255,255,0.02);
+    letter-spacing: 0.02em;
+  }
+  .grade-pill.good{ color: var(--olive); border-color: rgba(138,149,96,0.5); background: rgba(138,149,96,0.12); }
+  .grade-pill.mid{ color: var(--gold); border-color: rgba(217,178,107,0.45); background: rgba(217,178,107,0.1); }
+  .grade-pill.bad{ color: var(--crimson); border-color: rgba(211,116,107,0.45); background: rgba(211,116,107,0.1); }
+  .grade-pill.neutral{ color: var(--ink-dim); }
+
+  button.remove-row{
+    background: none;
+    border: 1px solid var(--hairline-soft);
+    color: var(--ink-dim);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    justify-self: center;
+  }
+  button.remove-row:hover{ background: var(--crimson); color: #170f26; border-color: var(--crimson); }
+
+  .row-actions{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  button.add-row{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    border: none;
+    color: #241705;
+    font-weight: 600;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 8px 20px -10px rgba(217,178,107,0.65);
+  }
+  button.add-row:hover{ transform: translateY(-1px); box-shadow: 0 12px 24px -10px rgba(217,178,107,0.8); }
+  button.add-row:active{ transform: translateY(0); }
+
+  .credit-total{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+
+  /* ---------- Academic history ---------- */
+  .prev-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 8px;
+  }
+  .field input{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 16px;
+    padding: 13px 14px;
+  }
+
+  /* ---------- Results ---------- */
+  .result-wrap{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .result-card{
+    background: linear-gradient(165deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 28px 26px;
+    display:flex;
+    align-items:center;
+    gap: 22px;
+    box-shadow: 0 24px 60px -35px rgba(0,0,0,0.75);
+  }
+  .gauge-wrap{ position: relative; width: 116px; height: 116px; flex: none; }
+  .gauge-wrap svg{ transform: rotate(-90deg); width: 116px; height: 116px; }
+  .gauge-track{ fill:none; stroke: rgba(255,255,255,0.06); stroke-width: 9; }
+  .gauge-fill{ fill:none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(.2,.8,.2,1); }
+  .gauge-fill.sem{ stroke: url(#gaugeGradientSem); }
+  .gauge-fill.cgpa{ stroke: url(#gaugeGradientCgpa); }
+  .gauge-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .gauge-center .num{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 24px;
+    color: var(--ink);
+  }
+  .gauge-center .max{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    color: var(--ink-dim);
+    margin-top: -2px;
+  }
+  .result-info{ flex: 1; min-width: 0; }
+  .result-info .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .result-info .descriptor{
+    font-family:'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .result-info .meta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+  }
+
+  footer.note{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    margin-top: 36px;
+    padding: 0 20px;
+  }
+  footer.note .uni{ color: var(--gold); }
+
+  @media (max-width: 760px){
+    .prev-grid, .result-wrap{ grid-template-columns: 1fr; }
+    .table-head{ display:none; }
+    .course-row{
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--hairline-soft);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 14px;
+    }
+    .field-label-mobile{
+      font-family:'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+      display:block;
+    }
+    button.remove-row{ justify-self: end; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead fade-up">
+    <div class="crest">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3L2 8l10 5 10-5-10-5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 10.5v5c0 1.5 2.7 3.5 6 3.5s6-2 6-3.5v-5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>
+    <!-- <div class="institute">Registrar's Worksheet</div> -->
+    <h1>Sir Syed University</h1>
+    <h2 class="dept">of Engineering &amp; Technology &nbsp;&middot;&nbsp; GPA &amp; CGPA Calculator</h2>
+    <p class="sub">Enter your marks and your semester standing is drawn automatically from the official grading bands.</p>
+    <div class="rule"></div>
+  </header>
+
+  <section class="panel fade-up" style="animation-delay:.05s">
+    <div class="panel-head">
+      <h2>Semester Courses</h2>
+      <span class="tag">Theory · Lab</span>
+    </div>
+    <p class="desc">Add every course you're taking. Choose Theory or Lab so the correct marks band applies, and set credit hours to weight the grade point.</p>
+
+    <div class="table-head">
+      <div>Course</div>
+      <div>Type</div>
+      <div>Cr. Hrs</div>
+      <div>Status</div>
+      <div>Marks</div>
+      <div>Grade</div>
+      <div></div>
+    </div>
+    <div id="courseBody"></div>
+
+    <div class="row-actions">
+      <button class="add-row" id="addRowBtn" type="button">+ Add course</button>
+      <div class="credit-total" id="creditSummary">0 credit hours counted this semester</div>
+    </div>
+  </section>
+
+  <section class="panel fade-up" style="animation-delay:.1s">
+    <div class="panel-head">
+      <h2>Academic History</h2>
+      <span class="tag">Optional</span>
+    </div>
+    <p class="desc">If this isn't your first semester, enter your existing CGPA and total credit hours completed. Leave at zero if this is your first semester.</p>
+    <div class="prev-grid">
+      <div class="field">
+        <label for="prevCgpa">Previous CGPA</label>
+        <input type="number" id="prevCgpa" min="0" max="4" step="0.01" value="0.00">
+      </div>
+      <div class="field">
+        <label for="prevCredits">Previous Credit Hours Completed</label>
+        <input type="number" id="prevCredits" min="0" step="1" value="0">
+      </div>
+    </div>
+  </section>
+
+  <section class="result-wrap fade-up" style="animation-delay:.15s">
+    <div class="result-card">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 116 116">
+          <defs>
+            <linearGradient id="gaugeGradientSem" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f2d59a"/>
+              <stop offset="100%" stop-color="#8a9560"/>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-track" cx="58" cy="58" r="50"/>
+          <circle class="gauge-fill sem" id="semGauge" cx="58" cy="58" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="num" id="semGpaOut">0.00</div>
+          <div class="max">of 4.00</div>
+        </div>
+      </div>
+      <div class="result-info">
+        <div class="label">This Semester</div>
+        <div class="descriptor" id="semDescriptor">Awaiting marks</div>
+        <div class="meta" id="semMeta">0.00 quality points · 0 credit hours</div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 116 116">
+          <defs>
+            <linearGradient id="gaugeGradientCgpa" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#d9b26b"/>
+              <stop offset="100%" stop-color="#4a2c72"/>
+            </linearGradient>
+          </defs>
+          <circle class="gauge-track" cx="58" cy="58" r="50"/>
+          <circle class="gauge-fill cgpa" id="cgpaGauge" cx="58" cy="58" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="num" id="cgpaOut">0.00</div>
+          <div class="max">of 4.00</div>
+        </div>
+      </div>
+      <div class="result-info">
+        <div class="label">New Cumulative</div>
+        <div class="descriptor" id="cgpaDescriptor">Awaiting marks</div>
+        <div class="meta" id="cgpaMeta">across 0 total credit hours</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note fade-up" style="animation-delay:.2s"><span class="uni">Sir Syed University of Engineering &amp; Technology</span> &middot; I / W / X / IP are excluded from GPA calculation &middot; WU and UFM are recorded as 0.00 (Fail) and count toward credit hours</footer>
+</div>
+
+<script>
+(function(){
+  const THEORY_BANDS = [
+    [86, Infinity, 'A',  4.00],
+    [80, 85,       'A-', 3.66],
+    [75, 79,       'B+', 3.33],
+    [70, 74,       'B',  3.00],
+    [67, 69,       'B-', 2.66],
+    [63, 66,       'C+', 2.33],
+    [60, 62,       'C',  2.00],
+    [57, 59,       'C-', 1.66],
+    [54, 56,       'D+', 1.30],
+    [50, 53,       'D',  1.00],
+    [-Infinity, 49, 'F',  0.00],
+  ];
+  const LAB_BANDS = [
+    [43, Infinity, 'A',  4.00],
+    [40, 42,       'A-', 3.66],
+    [38, 39,       'B+', 3.33],
+    [35, 37,       'B',  3.00],
+    [33, 34,       'B-', 2.66],
+    [31, 32,       'C+', 2.33],
+    [30, 30,       'C',  2.00],
+    [28, 29,       'C-', 1.66],
+    [26, 27,       'D+', 1.30],
+    [25, 25,       'D',  1.00],
+    [-Infinity, 24, 'F',  0.00],
+  ];
+  const DESCRIPTOR_BANDS = [
+    [4.00, 'Excellent'], [3.66, 'Very Good'], [3.33, 'Very Good'],
+    [3.00, 'Good'], [2.66, 'Above Average'], [2.33, 'Average'],
+    [2.00, 'Satisfactory'], [1.66, 'Adequate'], [1.30, 'Pass'],
+    [1.00, 'Pass'], [0, 'Fail'],
+  ];
+
+  const SPECIAL_GRADES = {
+    'I':   { excluded: true,  gp: null },
+    'W':   { excluded: true,  gp: null },
+    'X':   { excluded: true,  gp: null },
+    'IP':  { excluded: true,  gp: null },
+    'WU':  { excluded: false, gp: 0.00 },
+    'UFM': { excluded: false, gp: 0.00 },
+  };
+
+  let rowId = 0;
+  const tbody = document.getElementById('courseBody');
+  const CIRC = 2 * Math.PI * 50;
+
+  function gradeFromMarks(marks, type){
+    const bands = type === 'lab' ? LAB_BANDS : THEORY_BANDS;
+    for(const [lo, hi, label, gp] of bands){
+      if(marks >= lo && marks <= hi) return { label, gp };
+    }
+    return { label: 'F', gp: 0.00 };
+  }
+
+  function descriptorFor(gpa){
+    for(const [threshold, label] of DESCRIPTOR_BANDS){
+      if(gpa >= threshold) return label;
+    }
+    return 'Fail';
+  }
+
+  function pillClass(gp){
+    if(gp === null) return 'neutral';
+    if(gp >= 3.00) return 'good';
+    if(gp >= 2.00) return 'mid';
+    return 'bad';
+  }
+
+  function makeRow(){
+    rowId++;
+    const row = document.createElement('div');
+    row.className = 'course-row';
+    row.dataset.id = rowId;
+    row.innerHTML = `
+      <div><span class="field-label-mobile">Course</span><input type="text" class="c-name" placeholder="e.g. Data Structures"></div>
+      <div><span class="field-label-mobile">Type</span>
+        <select class="c-type">
+          <option value="theory">Theory</option>
+          <option value="lab">Lab</option>
+        </select>
+      </div>
+      <div><span class="field-label-mobile">Cr. Hrs</span><input type="number" class="c-credit" min="0" step="1" value="3"></div>
+      <div><span class="field-label-mobile">Status</span>
+        <select class="c-status">
+          <option value="graded">Graded (enter marks)</option>
+          <option value="I">I — Incomplete</option>
+          <option value="W">W — Withdrawal</option>
+          <option value="X">X — Exempted</option>
+          <option value="IP">IP — In Progress</option>
+          <option value="WU">WU — SOA (Fail)</option>
+          <option value="UFM">UFM (Fail)</option>
+        </select>
+      </div>
+      <div><span class="field-label-mobile">Marks</span><input type="number" class="c-marks" min="0" step="1" placeholder="0-100"></div>
+      <div><span class="field-label-mobile">Grade</span><span class="grade-pill neutral">&mdash;</span></div>
+      <button class="remove-row" type="button" title="Remove course">&times;</button>
+    `;
+    tbody.appendChild(row);
+
+    row.querySelector('.remove-row').addEventListener('click', () => {
+      row.remove();
+      recalc();
+    });
+    row.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', recalc);
+      el.addEventListener('change', recalc);
+    });
+    recalc();
+  }
+
+  function setGauge(el, pct){
+    const clamped = Math.max(0, Math.min(1, pct));
+    el.style.strokeDashoffset = (CIRC * (1 - clamped)).toFixed(2);
+  }
+
+  function recalc(){
+    let semesterQualityPoints = 0;
+    let semesterCreditsCounted = 0;
+
+    tbody.querySelectorAll('.course-row').forEach(row => {
+      const type = row.querySelector('.c-type').value;
+      const credit = parseFloat(row.querySelector('.c-credit').value) || 0;
+      const status = row.querySelector('.c-status').value;
+      const marksInput = row.querySelector('.c-marks');
+      const pill = row.querySelector('.grade-pill');
+
+      if(status === 'graded'){
+        marksInput.disabled = false;
+        const marksRaw = marksInput.value;
+        if(marksRaw === ''){
+          pill.textContent = '—';
+          pill.className = 'grade-pill neutral';
+          return;
+        }
+        const marks = parseFloat(marksRaw);
+        const cap = type === 'lab' ? 50 : 100;
+        const clamped = Math.max(0, Math.min(cap, marks));
+        const { label, gp } = gradeFromMarks(clamped, type);
+        pill.textContent = `${label} · ${gp.toFixed(2)}`;
+        pill.className = 'grade-pill ' + pillClass(gp);
+        semesterQualityPoints += gp * credit;
+        semesterCreditsCounted += credit;
+      } else {
+        marksInput.disabled = true;
+        marksInput.value = '';
+        const spec = SPECIAL_GRADES[status];
+        if(spec.excluded){
+          pill.textContent = status;
+          pill.className = 'grade-pill neutral';
+        } else {
+          pill.textContent = `${status} · 0.00`;
+          pill.className = 'grade-pill bad';
+          semesterQualityPoints += spec.gp * credit;
+          semesterCreditsCounted += credit;
+        }
+      }
+    });
+
+    const semGpa = semesterCreditsCounted > 0 ? semesterQualityPoints / semesterCreditsCounted : 0;
+    document.getElementById('semGpaOut').textContent = semGpa.toFixed(2);
+    document.getElementById('semMeta').textContent =
+      `${semesterQualityPoints.toFixed(2)} quality points · ${semesterCreditsCounted} credit hours`;
+    document.getElementById('semDescriptor').textContent =
+      semesterCreditsCounted > 0 ? descriptorFor(semGpa) : 'Awaiting marks';
+    document.getElementById('creditSummary').textContent =
+      `${semesterCreditsCounted} credit hours counted this semester`;
+    setGauge(document.getElementById('semGauge'), semGpa / 4);
+
+    const prevCgpa = parseFloat(document.getElementById('prevCgpa').value) || 0;
+    const prevCredits = parseFloat(document.getElementById('prevCredits').value) || 0;
+    const totalCredits = prevCredits + semesterCreditsCounted;
+    const totalQualityPoints = (prevCgpa * prevCredits) + semesterQualityPoints;
+    const newCgpa = totalCredits > 0 ? totalQualityPoints / totalCredits : 0;
+
+    document.getElementById('cgpaOut').textContent = newCgpa.toFixed(2);
+    document.getElementById('cgpaMeta').textContent = `across ${totalCredits} total credit hours`;
+    document.getElementById('cgpaDescriptor').textContent =
+      totalCredits > 0 ? descriptorFor(newCgpa) : 'Awaiting marks';
+    setGauge(document.getElementById('cgpaGauge'), newCgpa / 4);
+  }
+
+  document.getElementById('addRowBtn').addEventListener('click', makeRow);
+  document.getElementById('prevCgpa').addEventListener('input', recalc);
+  document.getElementById('prevCredits').addEventListener('input', recalc);
+
+  makeRow();
+  makeRow();
+  makeRow();
+})();
+</script>
+</body>
+</html>
